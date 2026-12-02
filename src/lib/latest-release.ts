@@ -4,6 +4,11 @@
 
 export const RELEASE_REPO = 'Playa-Cyrene/Cyrene-Agent';
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASE_REPO}/releases/latest`;
+/**
+ * ungh.cc 是带服务端缓存的 GitHub 只读代理，不占访客 IP 的 GitHub API 额度（未登录每小时 60 次），
+ * 支持跨域。GitHub API 被限流、超时或无法访问时，浏览器端用它补齐最新版本。
+ */
+export const UNGH_RELEASE_API = `https://ungh.cc/repos/${RELEASE_REPO}/releases/latest`;
 export const RELEASES_PAGE = `https://github.com/${RELEASE_REPO}/releases`;
 
 /** 标准安装包：Cyrene-Setup-x.y.z.exe。-Custom 等变体与 .blockmap 不作为主下载。 */
@@ -40,6 +45,37 @@ export function normalizeRelease(raw: unknown): ReleaseInfo | null {
     .map(readAsset)
     .find((asset): asset is ReleaseAsset => asset !== null && INSTALLER_NAME.test(asset.name)) ?? null;
   return {version, tag, publishedAt, htmlUrl, installer};
+}
+
+/**
+ * 把 ungh.cc 的 `{release: {...}}` 响应换成 GitHub 的字段名，再交给 normalizeRelease，
+ * 两个来源共用同一套安装包与版本校验。ungh 的 asset 没有 name，从下载地址末段取文件名。
+ */
+export function normalizeUnghRelease(raw: unknown): ReleaseInfo | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const release = (raw as {release?: unknown}).release;
+  if (!release || typeof release !== 'object') return null;
+  const value = release as Record<string, unknown>;
+  const assets = Array.isArray(value.assets) ? value.assets : [];
+  return normalizeRelease({
+    tag_name: value.tag,
+    published_at: value.publishedAt,
+    draft: value.draft,
+    prerelease: value.prerelease,
+    assets: assets.map((asset) => {
+      const item = (asset && typeof asset === 'object' ? asset : {}) as Record<string, unknown>;
+      const url = typeof item.downloadUrl === 'string' ? item.downloadUrl : '';
+      return {name: fileNameOf(url), browser_download_url: url, size: item.size};
+    }),
+  });
+}
+
+function fileNameOf(url: string): string {
+  try {
+    return decodeURIComponent(url.slice(url.lastIndexOf('/') + 1));
+  } catch {
+    return '';
+  }
 }
 
 function readAsset(raw: unknown): ReleaseAsset | null {
