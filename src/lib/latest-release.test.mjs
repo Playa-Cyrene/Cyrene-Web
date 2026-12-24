@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {compareVersions, formatDate, formatSize, normalizeRelease, pickNewer} from './latest-release.ts';
+import {compareVersions, formatDate, formatSize, normalizeRelease, normalizeUnghRelease, pickNewer} from './latest-release.ts';
 
 const download = (name) => `https://github.com/Playa-Cyrene/Cyrene-Agent/releases/download/v1.3.4/${name}`;
 const rawRelease = (overrides = {}) => ({
@@ -84,4 +84,25 @@ test('仓库快照与解析结果同形，可直接作为构建兜底', () => {
   assert.equal(fallback.tag, `v${fallback.version}`);
   assert.match(fallback.htmlUrl, /^https:\/\/github\.com\/Playa-Cyrene\/Cyrene-Agent\/releases\/tag\//);
   assert.match(fallback.installer.url, /^https:\/\/github\.com\/Playa-Cyrene\/Cyrene-Agent\/releases\/download\/.+\/Cyrene-Setup-\d+\.\d+\.\d+\.exe$/);
+});
+
+test('ungh.cc 响应按文件名选出安装包，结果与 GitHub API 一致', () => {
+  const ungh = {
+    release: {
+      tag: 'v1.3.4',
+      publishedAt: '2026-10-18T12:20:09Z',
+      draft: false,
+      prerelease: false,
+      assets: rawRelease().assets.map((asset) => ({size: asset.size, downloadUrl: asset.browser_download_url})),
+    },
+  };
+  assert.deepEqual(normalizeUnghRelease(ungh), normalizeRelease(rawRelease()));
+});
+
+test('ungh.cc 的草稿、预发布或异常响应不采用', () => {
+  const release = (overrides) => ({release: {tag: 'v1.3.5', assets: [], ...overrides}});
+  assert.equal(normalizeUnghRelease(release({draft: true})), null);
+  assert.equal(normalizeUnghRelease(release({prerelease: true})), null);
+  assert.equal(normalizeUnghRelease({message: 'Not Found'}), null);
+  assert.equal(normalizeUnghRelease(null), null);
 });
