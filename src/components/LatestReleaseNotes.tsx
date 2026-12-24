@@ -5,6 +5,7 @@ import './release-notes.css';
 const version = 'v1.3.5';
 const publishedAt = '2026-11-01';
 const releaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/tag/v1.3.5';
+const latestReleaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/latest';
 const compareUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/compare/v1.3.4...v1.3.5';
 
 const chapters = [
@@ -49,7 +50,7 @@ export default function LatestReleaseNotes() {
     <section className="cyrene-release-notes" id="latest" aria-labelledby="cyrene-latest-release-title">
       <div className="cyrene-release-notes__inner">
         <div className="cyrene-release-notes__eyebrow">
-          <span /> 最新版本 · {version} · <time dateTime={publishedAt}>2026 年 11 月 1 日</time>
+          <span /> 历史版本 · {version} · <time dateTime={publishedAt}>2026 年 11 月 1 日</time>
         </div>
         <header className="cyrene-release-notes__header">
           <div>
@@ -57,7 +58,7 @@ export default function LatestReleaseNotes() {
             <p>本次更新没有新增功能。主要包含模型配置、后台调度、启动优化、一些后端改进和 bug 修复。</p>
           </div>
           <a className="cyrene-release-notes__jump" href={releaseUrl} target="_blank" rel="noreferrer">
-            GitHub 发布页 <ArrowUpRight size={15} aria-hidden="true" />
+            {version} 发布页 <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </header>
 
@@ -75,7 +76,7 @@ export default function LatestReleaseNotes() {
         </div>
 
         <footer className="cyrene-release-notes__closing">
-          <p>自动更新：应用内会推送 1.3.5，支持差分更新，只需下载有变化的部分。手动安装：Cyrene-Setup-1.3.5.exe（约 500 MB），可在<a href="/download">下载页</a>获取。</p>
+          <p>历史版本 {version} 的安装包与更新说明可在 <a href={releaseUrl} target="_blank" rel="noreferrer">该版本发布页</a> 查看。如需安装或升级到当前正式版，请前往 <a href={latestReleaseUrl} target="_blank" rel="noreferrer">GitHub 最新正式版</a>。</p>
           <p>提示：安装包未做代码签名，Windows 可能弹出 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。</p>
           <strong><a href={compareUrl} target="_blank" rel="noreferrer">完整源码比较 v1.3.4…v1.3.5 <ArrowUpRight size={13} aria-hidden="true" /></a></strong>
         </footer>
