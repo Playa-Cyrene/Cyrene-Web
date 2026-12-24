@@ -106,3 +106,17 @@ test('ungh.cc 的草稿、预发布或异常响应不采用', () => {
   assert.equal(normalizeUnghRelease({message: 'Not Found'}), null);
   assert.equal(normalizeUnghRelease(null), null);
 });
+
+test('历史公告保留对应版本的发布链接，而不是把旧版本标为最新', () => {
+  const notes = readFileSync(new URL('../components/LatestReleaseNotes.tsx', import.meta.url), 'utf8');
+  assert.match(notes, /历史版本 · \{version\}/);
+  assert.doesNotMatch(notes, /最新版本 · \{version\}|应用内会推送 1\.3\.5|href="\/download"/);
+  assert.ok(notes.includes("const releaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/tag/v1.3.5';"));
+  assert.ok(notes.includes("const latestReleaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/latest';"));
+  assert.match(notes, /href=\{releaseUrl\}[^>]*>该版本发布页/);
+  assert.match(notes, /href=\{latestReleaseUrl\}[^>]*>GitHub 最新正式版/);
+
+  const announcement = readFileSync(new URL('../components/Announcement.tsx', import.meta.url), 'utf8');
+  assert.ok(announcement.includes("const releaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/tag/v1.3.0';"));
+  assert.match(announcement, /href=\{releaseUrl\}[^>]*>查看 v1\.3\.0 发布页/);
+});

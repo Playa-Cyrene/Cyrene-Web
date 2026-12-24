@@ -1,7 +1,7 @@
 import {ArrowUpRight, CircleHelp, Mail, Sparkles} from 'lucide-react';
 import './announcement.css';
 
-const downloadUrl = '/download';
+const releaseUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/releases/tag/v1.3.0';
 const issueUrl = 'https://github.com/Playa-Cyrene/Cyrene-Agent/issues';
 const bilibiliUrl = 'https://space.bilibili.com/260670644';
 const emailUrl = 'mailto:ky2569ly@gmail.com';
@@ -40,7 +40,7 @@ export default function Announcement() {
 
             <div className="cyrene-announcement__links">
               <a href={bilibiliUrl} target="_blank" rel="noreferrer">B 站使用教程 <ArrowUpRight size={14} aria-hidden="true" /></a>
-              <a href={downloadUrl}>获取 Cyrene v1.3.0 <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href={releaseUrl} target="_blank" rel="noreferrer">查看 v1.3.0 发布页 <ArrowUpRight size={14} aria-hidden="true" /></a>
             </div>
 
             <a className="cyrene-announcement__notice" href="/disclaimer">
